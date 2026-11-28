@@ -27,4 +27,5 @@ jobs:
           git commit -am "bot: touch $FILE"
           git push origin "$branch"
           url=$(gh pr create --title "Bot: touch $FILE" --body "Opened by the Bot PR workflow." --head "$branch")
-          gh pr merge "$url" --auto --squash
+          # GitHub refuses auto-merge on a PR that is already mergeable, so merge it directly then.
+          gh pr merge "$url" --auto --squash || gh pr merge "$url" --squash
