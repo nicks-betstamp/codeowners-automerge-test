@@ -1,0 +1,30 @@
+name: Bot PR
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: File the bot changes
+        type: choice
+        options: [docs/setup.md, app/main.go, db/schema.sql]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open PR and turn on auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: ${{ inputs.file }}
+        run: |
+          branch="bot/$(date +%s)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          echo "bot edit $(date -u +%FT%TZ)" >> "$FILE"
+          git commit -am "bot: touch $FILE"
+          git push origin "$branch"
+          url=$(gh pr create --title "Bot: touch $FILE" --body "Opened by the Bot PR workflow." --head "$branch")
+          gh pr merge "$url" --auto --squash

@@ -1,0 +1,5 @@
+# Everything needs an owner's approval by default
+*            @nicks-betstamp
+
+# Low risk: no owner, so no approval needed
+/docs/
